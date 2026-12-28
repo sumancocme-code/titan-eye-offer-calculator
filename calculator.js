@@ -10,6 +10,12 @@
   }
 })(typeof self !== 'undefined' ? self : this, function () {
   function toNumber(val) {
+    if (typeof val === 'string') {
+      const cleaned = val.replace(/[₹,\s]/g, '');
+      const n = Number(cleaned);
+      if (!Number.isFinite(n) || n < 0) return 0;
+      return Math.round(n * 100) / 100;
+    }
     const n = Number(val);
     if (!Number.isFinite(n) || n < 0) return 0;
     return Math.round(n * 100) / 100;
@@ -47,13 +53,17 @@
   /**
    * Main calculation entry point.
    * @param {object} offer - Entry from OFFERS
-   * @param {object} input - { p1: { frame, lens, tint, price, isPhotoFusionX }, p2: { ... } }
+   * @param {object} input - { p1: {...}, p2: {...}, extra: { type: 'flat'|'pct', value: number, label: string } }
    * @returns {object} Detailed breakdown including line items, totals, notes, and share text
    */
   function calculateOffer(offer, input) {
     const rule = offer.rule;
     const p1In = (input && input.p1) || {};
     const p2In = (input && input.p2) || {};
+    const extraIn = (input && input.extra) || {};
+
+    const p1Name = (p1In.name || '').trim();
+    const p2Name = (p2In.name || '').trim();
 
     const p1Frame = toNumber(p1In.frame);
     const p1Lens = toNumber(p1In.lens);
@@ -66,6 +76,13 @@
     const p2Tint = toNumber(p2In.tint);
     const p2Price = toNumber(p2In.price);
     const p2Pfx = Boolean(p2In.isPhotoFusionX);
+
+    const p1FrameLabel = p1Name ? `Frame 1 (${p1Name})` : 'Frame 1';
+    const p2FrameLabel = p2Name ? `Frame 2 (${p2Name})` : 'Frame 2';
+    const p1LensBase = p1Pfx ? 'Lens 1 (PhotofusionX)' : 'Lens 1';
+    const p2LensBase = p2Pfx ? 'Lens 2 (PhotofusionX)' : 'Lens 2';
+    const p1SingleLabel = p1Name || rule.p1PriceLabel || '1st Product';
+    const p2SingleLabel = p2Name || rule.p2PriceLabel || '2nd Product';
 
     const lines = [];
     const notes = [];
@@ -98,7 +115,7 @@
 
         lines.push({
           group: '1st Product',
-          item: 'Frame 1',
+          item: p1FrameLabel,
           mrp: f1,
           discountPct: lowerFrameSide === 1 ? fDiscPct : 0,
           discount: f1Disc,
@@ -107,7 +124,7 @@
         });
         lines.push({
           group: '2nd Product',
-          item: 'Frame 2',
+          item: p2FrameLabel,
           mrp: f2,
           discountPct: lowerFrameSide === 2 ? fDiscPct : 0,
           discount: f2Disc,
@@ -122,7 +139,7 @@
             notes.push(`Frame ${lowerFrameSide} (${formatINR(lowerFrameSide === 1 ? f1 : f2)}) is lower — receives ${pctBadge(fDiscPct)}.`);
           }
         }
-      } else if (f1 > 0 || f2 > 0) {
+      } else if (p1Frame > 0 || p2Frame > 0) {
         notes.push('Customer frames are not charged under this lens-only offer.');
       }
 
@@ -166,7 +183,7 @@
 
       lines.push({
         group: '1st Product',
-        item: p1Pfx ? 'Lens 1 (PhotofusionX)' : 'Lens 1',
+        item: p1LensBase,
         mrp: l1,
         discountPct: l1Pct,
         discount: l1Disc,
@@ -175,7 +192,7 @@
       });
       lines.push({
         group: '2nd Product',
-        item: p2Pfx ? 'Lens 2 (PhotofusionX)' : 'Lens 2',
+        item: p2LensBase,
         mrp: l2,
         discountPct: l2Pct,
         discount: l2Disc,
@@ -232,7 +249,7 @@
 
       lines.push({
         group: 'Product',
-        item: 'Frame',
+        item: p1Name ? `Frame (${p1Name})` : 'Frame',
         mrp: f1,
         discountPct: 0,
         discount: 0,
@@ -283,7 +300,7 @@
         const p1LensDisc = roundCurrency(d1 - p1FrameDisc);
         lines.push({
           group: '1st Product',
-          item: 'Frame 1',
+          item: p1FrameLabel,
           mrp: p1Frame,
           discountPct: lowerSide === 1 ? discPct : 0,
           discount: p1FrameDisc,
@@ -313,7 +330,7 @@
       } else {
         lines.push({
           group: '1st Product',
-          item: rule.p1PriceLabel || '1st Product',
+          item: p1SingleLabel,
           mrp: p1Price,
           discountPct: lowerSide === 1 ? discPct : 0,
           discount: d1,
@@ -327,7 +344,7 @@
         const p2LensDisc = roundCurrency(d2 - p2FrameDisc);
         lines.push({
           group: '2nd Product',
-          item: 'Frame 2',
+          item: p2FrameLabel,
           mrp: p2Frame,
           discountPct: lowerSide === 2 ? discPct : 0,
           discount: p2FrameDisc,
@@ -357,7 +374,7 @@
       } else {
         lines.push({
           group: '2nd Product',
-          item: rule.p2PriceLabel || '2nd Product',
+          item: p2SingleLabel,
           mrp: p2Price,
           discountPct: lowerSide === 2 ? discPct : 0,
           discount: d2,
@@ -385,7 +402,7 @@
 
       lines.push({
         group: 'Product',
-        item: rule.p1PriceLabel || 'Product',
+        item: p1SingleLabel,
         mrp: p1Price,
         discountPct: discPct,
         discount: d1,
@@ -396,7 +413,34 @@
     }
 
     const totalMRP = roundCurrency(p1Gross + p2Gross);
-    const totalDiscount = roundCurrency(p1Discount + p2Discount);
+    const offerDiscount = roundCurrency(p1Discount + p2Discount);
+    const afterOfferPayable = roundCurrency(totalMRP - offerDiscount);
+
+    // Optional extra voucher / loyalty points / coupon discount applied after the offer
+    const extraType = extraIn.type === 'pct' ? 'pct' : 'flat';
+    const extraRawVal = toNumber(extraIn.value);
+    const extraLabel = (extraIn.label || '').trim() || 'Extra Coupon / Loyalty';
+    let extraDiscount = 0;
+
+    if (extraRawVal > 0 && afterOfferPayable > 0) {
+      if (extraType === 'pct') {
+        const cappedPct = Math.min(extraRawVal, 100);
+        extraDiscount = roundCurrency(afterOfferPayable * cappedPct / 100);
+        if (extraRawVal > 100) {
+          notes.push('Extra discount percentage capped at 100%.');
+        }
+        notes.push(`${extraLabel} (${cappedPct}%) applied on post-offer payable amount (${formatINR(afterOfferPayable)}).`);
+      } else {
+        extraDiscount = Math.min(extraRawVal, afterOfferPayable);
+        if (extraRawVal > afterOfferPayable) {
+          notes.push(`${extraLabel} capped at payable balance (${formatINR(afterOfferPayable)}).`);
+        } else {
+          notes.push(`${extraLabel} (${formatINR(extraDiscount)}) applied after offer discount.`);
+        }
+      }
+    }
+
+    const totalDiscount = roundCurrency(offerDiscount + extraDiscount);
     const finalPayable = roundCurrency(totalMRP - totalDiscount);
     const effectiveDiscountPct = totalMRP > 0 ? Math.round((totalDiscount / totalMRP) * 1000) / 10 : 0;
 
@@ -418,6 +462,9 @@
       p2Discount: roundCurrency(p2Discount),
       p2Net,
       totalMRP,
+      offerDiscount,
+      extraDiscount,
+      extraLabel,
       totalDiscount,
       finalPayable,
       effectiveDiscountPct,
@@ -443,6 +490,10 @@
       out.push(`${line.item}: ${formatINR(line.mrp)}${discText} => ${formatINR(line.net)}`);
     });
 
+    if (result.extraDiscount > 0) {
+      out.push(`${result.extraLabel}: -${formatINR(result.extraDiscount)}`);
+    }
+
     out.push('--------------------------------');
     out.push(`Total MRP: ${formatINR(result.totalMRP)}`);
     out.push(`Total Savings: ${formatINR(result.totalDiscount)} (${result.effectiveDiscountPct}% off)`);
@@ -452,6 +503,8 @@
       out.push('');
       result.notes.forEach((n) => out.push(`Note: ${n}`));
     }
+    out.push('');
+    out.push('_Estimate subject to store billing eligibility & terms._');
     return out.join('\n');
   }
 
@@ -459,6 +512,7 @@
     calculateOffer,
     formatINR,
     buildShareText,
-    roundCurrency
+    roundCurrency,
+    toNumber
   };
 });
