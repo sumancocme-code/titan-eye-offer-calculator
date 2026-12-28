@@ -156,7 +156,47 @@ assert.equal(names.size, OFFERS.length, 'Offer display names must be unique');
   assert.equal(aristo.finalPayable, 4000);
 }
 
-// 13. Sweep ALL 32 offers to ensure none crash and all satisfy MRP - Discount === Final
+// 13. Extra Coupon / Loyalty discount (flat ₹ and %) + custom labels + formatted inputs
+{
+  const offer = byId('hb-bogo-pal-core');
+  const resFlat = calculateOffer(offer, {
+    p1: { name: 'Titan Edge', frame: '₹4,500', lens: '12,500', tint: '600', isPhotoFusionX: true },
+    p2: { name: 'Titan Neo', frame: '3,000', lens: '9,500', tint: '0', isPhotoFusionX: true },
+    extra: { label: 'Encircle Points', type: 'flat', value: '1000' }
+  });
+  assert.equal(resFlat.totalMRP, 30100);
+  assert.equal(resFlat.offerDiscount, 12500);
+  assert.equal(resFlat.extraDiscount, 1000);
+  assert.equal(resFlat.totalDiscount, 13500);
+  assert.equal(resFlat.finalPayable, 16600);
+  assert.ok(resFlat.lines[0].item.includes('Titan Edge'));
+  const share = buildShareText(offer, resFlat);
+  assert.ok(share.includes('Encircle Points'));
+  assert.ok(share.includes('₹16,600'));
+
+  const resPct = calculateOffer(offer, {
+    p1: { frame: 4000, lens: 10000 },
+    p2: { frame: 4000, lens: 10000 },
+    extra: { label: 'Store Coupon', type: 'pct', value: 10 }
+  });
+  // After offer: 14000 -> 10% extra = 1400 -> final = 12600
+  assert.equal(resPct.extraDiscount, 1400);
+  assert.equal(resPct.finalPayable, 12600);
+
+  // Over-cap protection
+  const resOver = calculateOffer(byId('zefr-offer'), {
+    p1: { price: 2000 },
+    extra: { label: 'Huge Voucher', type: 'flat', value: 9999 }
+  });
+  assert.equal(resOver.finalPayable, 0);
+  assert.equal(resOver.extraDiscount, 1500);
+}
+
+// 14. PhotoFusionX labels differentiate 50% cap vs FREE allowed
+assert.ok(byId('hb-bogo-sv').rule.photoFusionXLabel.includes('50%'));
+assert.ok(byId('hb-bogo-pal-core').rule.photoFusionXLabel.includes('FREE'));
+
+// 15. Sweep ALL 32 offers to ensure none crash and all satisfy MRP - Discount === Final
 for (const offer of OFFERS) {
   const res = calculateOffer(offer, {
     p1: { frame: 3000, lens: 6000, tint: 400, price: 4500, isPhotoFusionX: false },
