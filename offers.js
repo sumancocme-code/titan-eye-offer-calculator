@@ -43,6 +43,7 @@
         showTint: true,
         showPhotoFusionX: true,
         photoFusionXRule: 'half_if_pfx',
+        photoFusionXLabel: 'PhotofusionX Lens (50% OFF max — No FREE)',
         photoFusionXNote: 'PhotofusionX lens gets 50% OFF instead of FREE.'
       }
     },
@@ -68,6 +69,7 @@
         showTint: true,
         showPhotoFusionX: true,
         photoFusionXRule: 'half_if_pfx',
+        photoFusionXLabel: 'PhotofusionX Lens (50% OFF max — No FREE)',
         photoFusionXNote: 'PhotofusionX lens gets 50% OFF instead of FREE.'
       }
     },
@@ -93,6 +95,7 @@
         showTint: true,
         showPhotoFusionX: true,
         photoFusionXRule: 'half_if_pfx',
+        photoFusionXLabel: 'PhotofusionX Lens (50% OFF max — No FREE)',
         photoFusionXNote: 'PhotofusionX lens gets 50% OFF instead of FREE.'
       }
     },
@@ -139,6 +142,7 @@
         showTint: true,
         showPhotoFusionX: true,
         photoFusionXRule: 'free_allowed',
+        photoFusionXLabel: 'PhotofusionX / Photochromatic (Also FREE)',
         photoFusionXNote: 'PhotofusionX & Photochromatic are also FREE. No discount on tint charge.'
       }
     },
