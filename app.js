@@ -41,6 +41,8 @@
   const historyCountBadge = document.getElementById('historyCountBadge');
   const offerSourceTag = document.getElementById('offerSourceTag');
 
+  const benefitPreview = document.getElementById('benefitPreview');
+  const conditionsDetails = document.getElementById('conditionsDetails');
   const condFirst = document.getElementById('condFirst');
   const condSecond = document.getElementById('condSecond');
   const condApplicable = document.getElementById('condApplicable');
@@ -101,6 +103,7 @@
   const mobileStickyBar = document.getElementById('mobileStickyBar');
   const mobilePayableVal = document.getElementById('mobilePayableVal');
   const mobileSaveVal = document.getElementById('mobileSaveVal');
+  const mobileWaBtn = document.getElementById('mobileWaBtn');
   const mobileJumpBtn = document.getElementById('mobileJumpBtn');
 
   const masterSearchInput = document.getElementById('masterSearchInput');
@@ -253,6 +256,7 @@
             id="${id}"
             type="number"
             inputmode="decimal"
+            enterkeyhint="next"
             min="0"
             step="any"
             placeholder="${placeholder}"
@@ -292,16 +296,20 @@
       );
       if (rule.showFrameInput !== false) {
         parts.push(
-          makeRupeeField(
-            side,
-            'frame',
-            'Frame Value',
-            '0',
-            rule.frameDiscountPct === 0 ? 'No discount' : ''
-          )
+          `<div class="field-pair-row">` +
+            makeRupeeField(
+              side,
+              'frame',
+              'Frame Value',
+              '0',
+              rule.frameDiscountPct === 0 ? 'No disc' : ''
+            ) +
+            makeRupeeField(side, 'lens', 'Lens Value', '0', '') +
+            `</div>`
         );
+      } else {
+        parts.push(makeRupeeField(side, 'lens', 'Lens Value', '0', ''));
       }
-      parts.push(makeRupeeField(side, 'lens', 'Lens Value', '0', ''));
       if (rule.showTint) {
         parts.push(makeRupeeField(side, 'tint', 'Tint Charge (Optional)', '0', 'No discount'));
       }
@@ -354,6 +362,7 @@
     const rule = offer.rule;
 
     offerSourceTag.textContent = offer.source || 'Offer Master';
+    benefitPreview.textContent = `Benefit: ${offer.benefit.replace(/\n/g, ' • ')}`;
     condFirst.textContent = offer.firstProductRule;
     condSecond.textContent = offer.secondProductRule;
     condApplicable.textContent = offer.applicableOn;
@@ -581,10 +590,10 @@
         <tr data-offer-id="${escapeHtml(o.id)}">
           <td><strong>${escapeHtml(o.name)}</strong></td>
           <td><span class="cat-pill">${escapeHtml(o.category)}</span></td>
-          <td>${escapeHtml(o.firstProductRule)}</td>
-          <td>${escapeHtml(o.secondProductRule)}</td>
-          <td style="white-space:pre-line;">${escapeHtml(o.benefit)}</td>
-          <td><button type="button" class="use-offer-btn" data-offer-id="${escapeHtml(o.id)}">Calculate</button></td>
+          <td data-label="1st Product">${escapeHtml(o.firstProductRule)}</td>
+          <td data-label="2nd Product">${escapeHtml(o.secondProductRule)}</td>
+          <td data-label="Benefit" style="white-space:pre-line;">${escapeHtml(o.benefit)}</td>
+          <td class="master-action-cell"><button type="button" class="use-offer-btn" data-offer-id="${escapeHtml(o.id)}">Calculate</button></td>
         </tr>
       `
       )
@@ -824,9 +833,46 @@
     window.print();
   });
 
-  mobileJumpBtn.addEventListener('click', () => {
-    summarySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  let isAtSummary = false;
+
+  mobileWaBtn.addEventListener('click', () => {
+    whatsappBtn.click();
   });
+
+  mobileJumpBtn.addEventListener('click', () => {
+    if (isAtSummary) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      summarySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isAtSummary = entries[0].isIntersecting;
+        mobileJumpBtn.textContent = isAtSummary ? '↑ Top' : 'Details ↓';
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(summarySection);
+  }
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (window.scrollY < 160 && isAtSummary) {
+        isAtSummary = false;
+        mobileJumpBtn.textContent = 'Details ↓';
+      }
+    },
+    { passive: true }
+  );
+
+  // Collapse the full Excel-style Offer Conditions table on small phone screens
+  // so price inputs appear immediately (quick benefit preview stays visible above it).
+  if (window.innerWidth <= 768 && conditionsDetails) {
+    conditionsDetails.open = false;
+  }
 
   masterSearchInput.addEventListener('input', renderMasterTable);
 
