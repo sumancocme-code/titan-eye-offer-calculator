@@ -1,5 +1,8 @@
 # Titan Eye+ | Automatic Offer Checker & Price Calculator
 
+> **Live App Link (open on any phone, tablet, or PC):**
+> **[https://sumancocme-code.github.io/titan-eye-offer-calculator/](https://sumancocme-code.github.io/titan-eye-offer-calculator/)**
+
 A fast, mobile-friendly web calculator built for the **Titan Eye+ store team** to check offer rules and calculate exact final payable amounts, discounts, and line-by-line breakdowns from the **December 2026 Offer Master**.
 
 ## Features
