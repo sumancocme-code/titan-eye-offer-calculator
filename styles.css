@@ -37,6 +37,15 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+input,
+select,
+summary,
+label {
+  touch-action: manipulation;
 }
 
 body {
@@ -147,7 +156,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: none;
 }
 
 .tab-btn:hover {
@@ -400,6 +409,19 @@ body {
 }
 
 /* ==================== CONDITIONS PANEL ==================== */
+.benefit-preview {
+  display: none;
+  margin: 0 18px 10px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--blue-soft);
+  border-left: 3px solid var(--blue);
+  color: var(--navy-dark);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
 .conditions-panel {
   margin: 0 18px 18px;
   border: 1px solid #bfd5eb;
@@ -413,7 +435,24 @@ body {
   font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  padding: 7px 12px;
+  padding: 8px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  user-select: none;
+}
+
+.conditions-title::-webkit-details-marker {
+  display: none;
+}
+
+.cond-toggle-hint {
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  opacity: 0.88;
 }
 
 .conditions-grid {
@@ -558,6 +597,12 @@ body {
   display: flex;
   flex-direction: column;
   gap: 11px;
+}
+
+.field-pair-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .field label {
@@ -1239,10 +1284,11 @@ body {
   right: 0;
   bottom: 0;
   z-index: 60;
-  background: var(--navy-dark);
+  background: rgba(15, 41, 66, 0.97);
+  backdrop-filter: blur(8px);
   color: #fff;
-  padding: 10px 16px;
-  box-shadow: 0 -4px 20px rgba(15, 41, 66, 0.25);
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 20px rgba(15, 41, 66, 0.28);
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -1251,29 +1297,57 @@ body {
 .mobile-bar-info {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+}
+
+.mobile-bar-top-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .mobile-bar-label {
-  font-size: 0.65rem;
+  font-size: 0.64rem;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: rgba(255, 255, 255, 0.72);
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.74);
+  white-space: nowrap;
 }
 
 .mobile-bar-total {
-  font-size: 1.18rem;
+  font-size: 1.24rem;
+  line-height: 1.15;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .mobile-bar-save {
-  font-size: 0.74rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  background: rgba(16, 185, 129, 0.22);
+  background: rgba(16, 185, 129, 0.25);
   color: #6ee7b7;
-  padding: 3px 9px;
+  padding: 1px 6px;
   border-radius: 999px;
   white-space: nowrap;
+}
+
+.mobile-bar-actions {
+  display: flex;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.mobile-bar-share {
+  border: 0;
+  background: var(--whatsapp);
+  color: #fff;
+  font: inherit;
+  font-size: 0.79rem;
+  font-weight: 700;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
 }
 
 .mobile-bar-btn {
@@ -1281,11 +1355,13 @@ body {
   background: #5eead4;
   color: var(--navy-dark);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.79rem;
   font-weight: 800;
+  min-height: 40px;
   padding: 8px 12px;
   border-radius: 8px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 /* ==================== FOOTER & TOAST ==================== */
@@ -1343,19 +1419,146 @@ body {
     display: flex;
   }
   body {
-    padding-bottom: 64px;
+    padding-bottom: calc(74px + env(safe-area-inset-bottom));
   }
   .toast {
-    bottom: 76px;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 28px);
+    text-align: center;
   }
 }
 
-@media (max-width: 640px) {
-  .products-grid {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 768px) {
+  .container {
+    padding: 0 12px;
   }
-  .extra-disc-body {
-    grid-template-columns: minmax(0, 1fr);
+
+  /* Slim, non-blocking mobile header so inputs appear right away */
+  .app-header {
+    position: static;
+  }
+  .header-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+  }
+  .brand-mark svg {
+    width: 24px;
+    height: 17px;
+  }
+  .brand h1 {
+    font-size: 0.92rem;
+  }
+  .subtitle {
+    font-size: 0.72rem;
+  }
+  .tab-nav {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .tab-btn {
+    justify-content: center;
+    padding: 8px 4px;
+    font-size: 0.75rem;
+    min-height: 38px;
+    white-space: nowrap;
+  }
+  .count-badge {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .main-content {
+    padding-top: 12px;
+    padding-bottom: 24px;
+  }
+  .left-col {
+    gap: 12px;
+  }
+  .card-header-bar {
+    padding: 11px 14px;
+    gap: 8px;
+  }
+  .card-header-bar h2 {
+    font-size: 0.91rem;
+  }
+  .offer-controls {
+    padding: 12px 14px 10px;
+    gap: 9px;
+  }
+
+  /* Swipeable single-row quick picks & category chips on phones */
+  .quick-pills-wrap {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+  .quick-pills,
+  .chip-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .quick-pills::-webkit-scrollbar,
+  .chip-row::-webkit-scrollbar {
+    display: none;
+  }
+  .quick-pill,
+  .filter-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 0.77rem;
+  }
+
+  /* Prevent iOS Safari auto-zoom (requires >= 16px font-size on form controls) */
+  input,
+  select,
+  textarea,
+  .offer-select,
+  .search-wrap input,
+  .text-mini-input,
+  .rupee-input input,
+  .extra-field input,
+  .extra-field select,
+  .quote-ref-row input {
+    font-size: 16px !important;
+  }
+
+  .offer-select {
+    min-height: 48px;
+    padding: 10px 12px;
+    font-weight: 700;
+  }
+
+  .search-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .match-count {
+    text-align: right;
+    font-size: 0.72rem;
+  }
+
+  .benefit-preview {
+    display: block;
+    margin: 0 14px 10px;
+  }
+  .conditions-panel {
+    margin: 0 14px 14px;
   }
   .cond-row {
     grid-template-columns: minmax(0, 1fr);
@@ -1363,16 +1566,156 @@ body {
   .cond-row dt {
     border-right: 0;
     border-bottom: 1px solid #d7e4f2;
-    padding-bottom: 4px;
+    padding: 6px 11px 4px;
+    font-size: 0.76rem;
   }
-  .hero-amount {
-    font-size: 1.95rem;
+  .cond-row dd {
+    padding: 6px 11px 8px;
+    font-size: 0.82rem;
   }
-  .action-grid {
+
+  /* Thumb-friendly action pills & compact inputs */
+  .header-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .btn-ghost-sm {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+  }
+  .products-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 14px 12px;
+    gap: 12px;
+  }
+  .product-box {
+    padding: 12px;
+  }
+  .rupee-input input {
+    min-height: 46px;
+    padding: 9px 10px 9px 25px;
+    font-weight: 700;
+  }
+  .checkbox-row {
+    min-height: 44px;
+    padding: 10px 11px;
+    font-size: 0.82rem;
+  }
+  .checkbox-row input {
+    width: 20px;
+    height: 20px;
+  }
+
+  .extra-disc-panel {
+    margin: 0 14px 12px;
+  }
+  .extra-disc-panel summary {
+    min-height: 44px;
+    font-size: 0.82rem;
+  }
+  .extra-disc-body {
     grid-template-columns: minmax(0, 1fr);
   }
-  .brand h1 {
-    font-size: 0.94rem;
+  .offer-inline-note {
+    margin: 0 14px 14px;
+  }
+
+  .hero-amount {
+    font-size: 2.05rem;
+  }
+  .breakdown-wrap {
+    padding: 10px 12px 6px;
+  }
+  .breakdown-table {
+    font-size: 0.79rem;
+  }
+  .action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 4px 14px 14px;
+  }
+  .btn {
+    min-height: 46px;
+    padding: 10px 10px;
+    font-size: 0.85rem;
+  }
+
+  /* Transform All Offers 6-column table into easy mobile cards (no sideways scroll!) */
+  .master-toolbar {
+    padding: 12px 14px;
+  }
+  .master-table thead {
+    display: none;
+  }
+  .master-table,
+  .master-table tbody,
+  .master-table tr,
+  .master-table td {
+    display: block;
+    width: 100%;
+  }
+  .master-table tbody {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .master-table tbody tr {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    background: #fcfdff;
+  }
+  .master-table td {
+    border-bottom: 0;
+    padding: 3px 0;
+    font-size: 0.82rem;
+  }
+  .master-table td[data-label]::before {
+    content: attr(data-label) ': ';
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 0.75rem;
+  }
+  .master-table td.master-action-cell {
+    padding-top: 8px;
+  }
+  .use-offer-btn {
+    width: 100%;
+    min-height: 40px;
+    font-size: 0.84rem;
+  }
+
+  /* Saved quotes stacked nicely on phones */
+  .history-list {
+    padding: 12px 14px;
+  }
+  .history-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .history-amounts {
+    text-align: left;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .history-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@media (max-width: 350px) {
+  .field-pair-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
