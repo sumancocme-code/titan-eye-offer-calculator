@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Titan Eye+ | Automatic Offer Checker &amp; Price Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="5" width="12" height="14" rx="5" stroke="currentColor" stroke-width="2.5"/>
+            <rect x="22" y="5" width="12" height="14" rx="5" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M14 11C15.2 9.7 20.8 9.7 22 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>TITAN EYE+ <span class="divider">|</span> AUTOMATIC OFFER CHECKER</h1>
+          <p class="subtitle">Store Team Price &amp; Offer Calculator &bull; Dec 2026 Offer Master</p>
+        </div>
+      </div>
+
+      <nav class="tab-nav no-print" aria-label="Primary navigation">
+        <button type="button" class="tab-btn active" data-tab="calculator">
+          Calculator
+        </button>
+        <button type="button" class="tab-btn" data-tab="master">
+          All Offers <span class="count-badge" id="offerCountBadge">32</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="history">
+          Saved Quotes <span class="count-badge" id="historyCountBadge">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== CALCULATOR TAB ==================== -->
+    <section id="tab-calculator" class="tab-panel active">
+      <div class="calc-layout">
+        <!-- LEFT COLUMN: Offer Picker, Conditions, Inputs -->
+        <div class="left-col">
+          <!-- Step 1: Select Offer -->
+          <div class="card offer-picker-card">
+            <div class="card-header-bar">
+              <span class="step-pill">1</span>
+              <h2>Select Offer</h2>
+              <span class="master-tag" id="offerSourceTag">Offer Master</span>
+            </div>
+
+            <div class="offer-controls">
+              <div class="search-wrap">
+                <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="2"/>
+                  <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <input
+                  type="search"
+                  id="offerSearchInput"
+                  placeholder="Quick search offer (e.g. PAL, BOGO, B&amp;G, SG, CL, IB)..."
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="select-highlight-wrap">
+                <label for="offerSelect" class="sr-only">Selected Offer</label>
+                <select id="offerSelect" class="offer-select"></select>
+              </div>
+            </div>
+
+            <!-- Offer Conditions Table (mirrors Excel Offer Checker) -->
+            <div class="conditions-panel">
+              <div class="conditions-title">OFFER CONDITIONS</div>
+              <dl class="conditions-grid">
+                <div class="cond-row">
+                  <dt>1st product / spectacle rule</dt>
+                  <dd id="condFirst">—</dd>
+                </div>
+                <div class="cond-row">
+                  <dt>2nd product / spectacle rule</dt>
+                  <dd id="condSecond">—</dd>
+                </div>
+                <div class="cond-row">
+                  <dt>Applicable on</dt>
+                  <dd id="condApplicable">—</dd>
+                </div>
+                <div class="cond-row cond-benefit">
+                  <dt>Offer benefit</dt>
+                  <dd id="condBenefit">—</dd>
+                </div>
+                <div class="cond-row">
+                  <dt>Remarks</dt>
+                  <dd id="condRemarks">—</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <!-- Step 2: Enter Values -->
+          <div class="card inputs-card">
+            <div class="card-header-bar">
+              <span class="step-pill">2</span>
+              <h2>Enter Frame &amp; Lens / Product Values</h2>
+              <div class="header-actions no-print">
+                <button type="button" id="swapBtn" class="btn-ghost-sm" title="Swap Product 1 and Product 2 values">
+                  ⇄ Swap
+                </button>
+                <button type="button" id="resetBtn" class="btn-ghost-sm" title="Clear entered values">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="products-grid" id="productsGrid">
+              <!-- Product 1 Card -->
+              <div class="product-box" id="product1Box">
+                <div class="product-box-head">
+                  <span class="prod-badge p1">1</span>
+                  <h3 id="p1Title">1st Product</h3>
+                </div>
+                <div class="fields-stack" id="p1Fields"></div>
+              </div>
+
+              <!-- Product 2 Card -->
+              <div class="product-box" id="product2Box">
+                <div class="product-box-head">
+                  <span class="prod-badge p2">2</span>
+                  <h3 id="p2Title">2nd Product</h3>
+                </div>
+                <div class="fields-stack" id="p2Fields"></div>
+              </div>
+            </div>
+
+            <div class="offer-inline-note" id="offerRuleHint" hidden></div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Sticky Live Breakdown -->
+        <aside class="right-col">
+          <div class="card summary-card">
+            <div class="card-header-bar summary-bar">
+              <span class="step-pill accent">3</span>
+              <h2>Price &amp; Offer Details</h2>
+              <span class="status-chip" id="calcStatusChip">Enter values</span>
+            </div>
+
+            <!-- Hero Final Payable -->
+            <div class="hero-total-box">
+              <div class="hero-label">FINAL PAYABLE AMOUNT</div>
+              <div class="hero-amount" id="finalPayableValue">₹0</div>
+              <div class="hero-meta">
+                <span class="mrp-strike" id="totalMrpDisplay">MRP ₹0</span>
+                <span class="savings-pill" id="savingsPill">You Save ₹0 (0%)</span>
+              </div>
+            </div>
+
+            <!-- Per-product mini summary -->
+            <div class="mini-cards" id="miniCards">
+              <div class="mini-card">
+                <span class="mini-label">1st Product Net</span>
+                <strong class="mini-val" id="p1NetVal">₹0</strong>
+                <span class="mini-sub" id="p1SubVal">MRP ₹0 &bull; Disc ₹0</span>
+              </div>
+              <div class="mini-card" id="p2MiniCard">
+                <span class="mini-label">2nd Product Net</span>
+                <strong class="mini-val" id="p2NetVal">₹0</strong>
+                <span class="mini-sub" id="p2SubVal">MRP ₹0 &bull; Disc ₹0</span>
+              </div>
+            </div>
+
+            <!-- Detailed Line-by-Line Table -->
+            <div class="breakdown-wrap">
+              <table class="breakdown-table" id="breakdownTable">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th class="num">MRP</th>
+                    <th class="num">Discount</th>
+                    <th class="num">Payable</th>
+                  </tr>
+                </thead>
+                <tbody id="breakdownBody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td>Total</td>
+                    <td class="num" id="footMrp">₹0</td>
+                    <td class="num disc-cell" id="footDisc">-₹0</td>
+                    <td class="num" id="footNet">₹0</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <!-- Calculation Notes -->
+            <div class="notes-box" id="notesBox" hidden>
+              <div class="notes-title">Calculation Notes</div>
+              <ul id="notesList"></ul>
+            </div>
+
+            <!-- Optional customer/reference note for saved quotes -->
+            <div class="quote-ref-row no-print">
+              <label for="customerRefInput" class="sr-only">Customer / Reference Name (optional)</label>
+              <input
+                type="text"
+                id="customerRefInput"
+                placeholder="Optional customer name or bill note (for saving/sharing)"
+              />
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-grid no-print">
+              <button type="button" id="saveQuoteBtn" class="btn btn-secondary">
+                Save Quote
+              </button>
+              <button type="button" id="copyBtn" class="btn btn-primary">
+                Copy Summary
+              </button>
+              <button type="button" id="whatsappBtn" class="btn btn-whatsapp">
+                WhatsApp Share
+              </button>
+              <button type="button" id="printBtn" class="btn btn-outline">
+                Print Estimate
+              </button>
+            </div>
+
+            <div class="print-only print-footer">
+              Generated using Titan Eye+ Automatic Offer Checker &bull; Estimate subject to store eligibility &amp; terms.
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== ALL OFFERS MASTER TAB ==================== -->
+    <section id="tab-master" class="tab-panel">
+      <div class="card">
+        <div class="card-header-bar">
+          <h2>All Offers Master (Dec 2026)</h2>
+          <span class="master-tag">Click any offer to calculate</span>
+        </div>
+
+        <div class="master-toolbar">
+          <div class="search-wrap flex-1">
+            <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="2"/>
+              <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <input type="search" id="masterSearchInput" placeholder="Filter by offer name, product, or benefit..." />
+          </div>
+          <div class="chip-row" id="categoryChips"></div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="master-table">
+            <thead>
+              <tr>
+                <th>Offer Name</th>
+                <th>Category</th>
+                <th>1st Product Rule</th>
+                <th>2nd Product Rule</th>
+                <th>Offer Benefit</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="masterTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SAVED QUOTES TAB ==================== -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="card-header-bar">
+          <h2>Saved Customer Quotes</h2>
+          <button type="button" id="clearHistoryBtn" class="btn-ghost-sm danger-text">Clear All</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer no-print">
+    <div class="container footer-inner">
+      <span>Titan Eye+ Store Utility &bull; Automatic Offer Checker (Dec 2026 Master)</span>
+      <span>Calculations run locally in your browser &bull; Verify final eligibility at POS billing</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="offers.js"></script>
+  <script src="calculator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
